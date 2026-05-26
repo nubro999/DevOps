@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: eth-node
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io   # 앱 지울 때 워크로드도 같이 정리
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nubro999/DevOps.git
+    targetRevision: main
+    path: manifests/eth-node                   # 이 폴더 안 yaml들을 sync
+  destination:
+    server: https://kubernetes.default.svc     # 자기 자신 클러스터
+    namespace: eth
+  syncPolicy:
+    automated:                                  # 자동 sync
+      prune: true                              # Git에서 사라진 리소스 = 클러스터에서도 삭제
+      selfHeal: true                           # 누가 손으로 바꿔도 Git 상태로 강제 복구
+    syncOptions:
+      - CreateNamespace=true
