@@ -1,0 +1,34 @@
+# 차트의 풀네임 prefix. kps-prometheus, kps-grafana 같은 짧은 이름 됨
+fullnameOverride: kps
+
+prometheus:
+  prometheusSpec:
+    retention: 6h                       # 노트북이라 짧게
+    scrapeInterval: 15s
+    # ServiceMonitor 셀렉터: 어떤 라벨이 붙은 ServiceMonitor를 인식할지
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelector:
+      matchLabels:
+        release: kps                    # ← 우리가 만들 ServiceMonitor에 이 라벨 달면 잡힘
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+      limits:   { memory: 1Gi }
+
+grafana:
+  fullnameOverride: kps-grafana
+  adminPassword: admin                  # 학습용
+  defaultDashboardsTimezone: browser
+  sidecar:
+    dashboards:                         # ConfigMap에 라벨 달면 자동 import
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+
+alertmanager:
+  enabled: false                        # 알림은 학습 범위 밖
+
+kubeStateMetrics:
+  enabled: true
+nodeExporter:
+  enabled: true

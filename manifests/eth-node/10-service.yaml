@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: eth-node
+  namespace: eth
+  labels:
+    app: eth-node
+spec:
+  selector:
+    app: eth-node
+  ports:
+    - name: rpc        # HTTP JSON-RPC
+      port: 8545
+      targetPort: 8545
+    - name: ws         # WebSocket JSON-RPC
+      port: 8546
+      targetPort: 8546
+    - name: metrics    # Prometheus가 나중에 긁어갈 곳
+      port: 6060
+      targetPort: 6060

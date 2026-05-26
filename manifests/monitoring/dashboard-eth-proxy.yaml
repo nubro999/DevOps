@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eth-proxy-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"        # ← 이 라벨이 sidecar의 트리거
+data:
+  eth-proxy.json: |
+    {
+      "title": "ETH Reverse Proxy",
+      "uid": "eth-proxy",
+      "schemaVersion": 39,
+      "refresh": "10s",
+      "time": {"from": "now-15m", "to": "now"},
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "RPC requests/sec by method",
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+          "targets": [{
+            "expr": "sum by (method) (rate(rpc_requests_total[1m]))",
+            "legendFormat": "{{method}}", "refId": "A"
+          }]
+        },
+        {
+          "type": "timeseries",
+          "title": "p95 upstream latency",
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+          "targets": [{
+            "expr": "histogram_quantile(0.95, sum by (method, le) (rate(rpc_request_duration_seconds_bucket[5m])))",
+            "legendFormat": "p95 {{method}}", "refId": "A"
+          }]
+        },
+        {
+          "type": "stat",
+          "title": "Upstream errors (5m)",
+          "gridPos": {"h": 4, "w": 6, "x": 0, "y": 8},
+          "targets": [{"expr": "sum(increase(rpc_upstream_errors_total[5m]))", "refId": "A"}]
+        },
+        {
+          "type": "timeseries",
+          "title": "Geth chain head",
+          "gridPos": {"h": 8, "w": 18, "x": 6, "y": 8},
+          "targets": [{"expr": "chain_head_block", "legendFormat": "head", "refId": "A"}]
+        }
+      ]
+    }
+

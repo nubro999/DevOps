@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: eth-node
+  namespace: eth
+  labels:
+    release: kps
+spec:
+  selector:
+    matchLabels:
+      app: eth-node
+  endpoints:
+    - port: metrics
+      path: /debug/metrics/prometheus
+      interval: 15s

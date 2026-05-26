@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: eth-node
+  namespace: eth
+spec:
+  serviceName: eth-node      # 위 Service 이름과 일치해야 헤드리스 DNS 동작
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eth-node
+  template:
+    metadata:
+      labels:
+        app: eth-node
+    spec:
+      containers:
+        - name: geth
+          image: ethereum/client-go:v1.14.12
+          args:
+            - --dev                          # 개발 모드: 즉시 PoA 체인, 부트스트랩 불필요
+            - --dev.period=2                 # 2초마다 블록 생성 (default 0=거래 있을 때만)
+            - --http                         # HTTP RPC 활성화
+            - --http.addr=0.0.0.0            # 컨테이너 밖에서 접근 가능하게
+            - --http.port=8545
+            - --http.api=eth,net,web3,debug,txpool
+            - --http.vhosts=*
+            - --ws
+            - --ws.addr=0.0.0.0
+            - --ws.port=8546
+            - --metrics                      # /debug/metrics/prometheus 노출
+            - --metrics.addr=0.0.0.0
+            - --metrics.port=6060
+          ports:
+            - { name: rpc, containerPort: 8545 }
+            - { name: ws, containerPort: 8546 }
+            - { name: metrics, containerPort: 6060 }
+          readinessProbe:
+            tcpSocket: { port: 8545 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits:   { cpu: "2",  memory: 2Gi }

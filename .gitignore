@@ -1,0 +1,5 @@
+apps/reverse-proxy/reverse-proxy
+apps/reverse-proxy/bin/
+.idea/
+.vscode/
+*.log
